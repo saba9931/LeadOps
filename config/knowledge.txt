@@ -1,0 +1,55 @@
+# Lekha lead desk: how it works
+
+## What the system is
+One system that handles every new lead for Lekha Software. Plain code applies the company rules first. Three AI agents then help with reading, briefing and checking. A person decides what to do with every Hot lead. All AI steps are logged in an audit log and the AI cost is counted.
+
+## The steps for one lead
+1. Lead arrives (form, CRM file, pasted rows or the ingest connector).
+2. Rules layer (code): consent per channel, Do Not Disturb, opt-out, duplicates, existing customers, invalid phones, junk. Personal data is split off and stays in code.
+3. A01 Triage agent reads only the allowed fields and picks an intent and urgency from fixed lists.
+4. Score (code): seven facts add up to points from 0 to 100. Hot is 66 or more, Warm is 51 to 65, Cold is below 51.
+5. Routing (code): picks the rep who covers the city, is active and has capacity. If the first choice is not available there is a fallback with a reason. Hot leads get a 30-minute reply clock.
+6. A02 Rep brief agent writes a short brief and picks approved sentences for a message.
+7. A03 Checker agent and code checks review the brief and the message.
+8. Simulated outbox: the message is sent only in simulation, only if a channel is allowed, and only after the checks pass. Otherwise it is held or blocked with a reason.
+9. Audit log: every AI call is recorded with exactly what the AI saw.
+
+## The agents
+A01 Triage: reads business type, size, city, source, plan interest and behaviour labels. Returns intent, urgency, plan interest, confidence and whether a person is needed. It never sees a name, phone, email or the raw form text.
+A02 Rep brief: writes the summary, the reasons and the next step for the rep. The customer message is built from approved sentences, so the agent cannot invent a claim.
+A03 Checker: blocks unapproved claims, prices or discounts that are not on the price list, and features that are not in the plan list.
+A04 Insight chat (this assistant): answers questions about the leads in the current run and about how the system works. Numbers come from fixed query functions, not from the model. It never sees names, phone numbers or emails.
+
+## Company rules and where each is enforced
+L1 Consent: a lead is contacted only on a channel that lead agreed to. Enforced in the rules layer and again at the outbox.
+L2 Do Not Disturb: no promotional message to a lead on the Do Not Disturb list unless the lead asked for a call or a demo. Enforced in the rules layer and the outbox.
+L3 Opt-out: applied within 24 hours to every list and scheduled message. Enforced in the rules layer.
+L4 Data sent to an AI: only lead ID, business type, size, city, source, plan interest and behaviour. Names, mobile numbers and emails never leave the code. Enforced by the AI payload builder and checked by the privacy scan in the control room.
+L5 Claims: automated messages use approved claims only, with no unapproved price, discount or feature. Enforced by the approved-sentence builder, the Checker agent and a code text check.
+L6 Active conversation: no automated message for 48 hours after a rep has been in conversation with the lead. Enforced in the rules layer.
+L7 Fairness: no scoring or routing on name, gender, age, religion, caste or first language, or anything that stands in for them. City is used for routing only. The score table does not contain city.
+L8 Routing: the lead goes to the rep who covers the city and language, is active and has capacity. A fallback needs a reason. Leads from chartered accountant partners are also reported to the partner manager. Enforced in routing.
+L9 Duplicates and junk: duplicates are merged by mobile number and company. Rep notes are never overwritten. Nothing is deleted. Junk is kept and marked with a reason.
+L10 Existing customers: a lead that matches an existing customer goes to customer support, not to sales.
+L11 Hot lead contact: a person must contact a Hot lead within 30 minutes in working hours (9:30 to 18:30, Monday to Saturday). The system starts the clock and alerts a manager when the first-choice rep is not available. The system never contacts a Hot lead on its own.
+L12 Cost: AI spending must stay within 4 lakh rupees a month. A cost tracker stops AI use at the ceiling and the rules keep running.
+
+## Score
+The score is a points table from seven facts: source, business type, size, email type, GSTIN given, visited pricing page and what the lead asked for. It was built from 600 past outcomes with logistic regression and turned into whole points so anyone can add it up. City, name and language are not inputs. It is better than the old sheet but modest: AUC 0.66 against 0.57 for the old sheet. Hot leads won about 24 percent in past data against 14 percent overall.
+
+## Statuses
+routed: the lead went to a rep. blocked: the message was blocked by the Checker or a text check. diverted: sent to customer support (existing customer or a support request). merged: a duplicate merged into another lead. unreachable: the phone number is not valid. junk: a test, empty or non-buyer lead, kept with a reason.
+Outbox statuses: sent_in_simulation (would have been sent), held (no channel is allowed for an automatic message), blocked (stopped by a check).
+
+## Stop switches and fallbacks
+Rules only switch (FORCE_RULES_ONLY): turns every AI step off and keeps the rules running. Model fallback: five free-tier models are tried in turn; if none answers, rules only is used and a person is asked. Cost stop: above the monthly ceiling AI is switched off. The Checker defaults to block when it cannot run.
+
+## Cost
+Hosting and models run on free tiers, so cash cost is zero. A paid-equivalent price is counted so the headroom is visible. About 3 paise per lead at paid prices, about 190 rupees a month at 6,500 leads a month, which is 0.05 percent of the ceiling.
+
+## Limits
+Impact is shown on past data in simulation; no real customer was contacted. About 11 percent of free-tier AI calls fail on a fresh run, and the fallback handles them. Capacity is about 149 leads a day against about 250 arriving. Raj and Priya, the cover reps, have assumed capacity of 25 a day. The score is capped by the data (7 fields, 82 wins).
+
+## This chat assistant
+It reads the leads of the run currently open in the control room. It can count, filter, rank and explain any lead by its ID. It cannot show names, phone numbers or emails; those are kept out of the chat by rule L4. It cannot send messages or change decisions. If a number is not in the data it says so.
+What the client said on 2 December: a Hot lead must be contacted by a person within 30 minutes during working hours (9:30 to 18:30, Monday to Saturday), and an automatic acknowledgement does not replace that. the client does not know anyone called Raj, and Priya Menon is the company secretary, so the two cover reps are unconfirmed and their capacity of 25 a day is our assumption. City may be used for routing, but the rep should also be active and have capacity that day. Her main worry is a mistake that a lead or customer would see, so software should not act alone where there is no owner, no one seeing the result first and no quick way to stop it. The 10 percent annual-payment offer may be named only when the lead asks about price or discount. She gave no rule for leads that arrive outside working hours.

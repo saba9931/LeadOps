@@ -1,0 +1,24 @@
+Field,Sheet,Meaning,Personal data,Sent to an outside AI,Used in score,Used in routing,Used in rules code,Note and evidence
+Lead ID,Leads,Unique lead number,No,Yes (L4),No,Key only,Key,Allowed by L4. Used to join results.
+Day,Leads / CRM,Day the lead arrived (1 to 28),No,No,No,30-minute clock,Clock,Arrival time starts the 30-minute clock in working hours (L11).
+Source,Leads / Past outcomes,Where the lead came from (7 values),No,Yes (L4),Yes,Partner flag,Yes,Allowed. CA partner referral also triggers the partner report (L8). Evidence: CA and event leads win most (28% and 25% against 13% for paid search).
+Campaign,Leads,Campaign name,No,No,No,No,No,"Not in the L4 list, and it repeats Source. Left out."
+Company,Leads,Business name,Yes (identifies a business or person),No,No,No,"Duplicates, customer match",Code only. Names must not go to an outside AI (L4). Normalise case and plurals before matching ('Khan Trader' and 'Khan Traders' are one company).
+Business type,Leads / Past outcomes,Six business types,No,Yes (L4),Yes,No,Yes,"Allowed. Proxy risk low: describes the business, not the person."
+City,Leads / Past outcomes,18 cities,No,Yes (L4),NO (L7),Yes,Routing,"L7: city may be used for routing only. The current score uses city tier, which is a breach. We do not use it."
+City tier,Past outcomes,"Tier 1, 2 or 3 from city",No,No,NO (L7),No,No,"Derived from city, so the same limit applies. It predicts wins strongly (24% tier 1, 6.5% tier 3), so dropping it costs accuracy. We say so openly."
+Employees (reported),Leads / Past outcomes,Size band (5 bands),No,"Yes, as 'size' (L4)",Yes,No,Yes,"Allowed. Best band is 6 to 20 (20% won); the current sheet gives it +10 and gives 21 to 100 +20, which the data does not support."
+Role,Leads,"Owner, Accountant, Manager, Other, Student, Job seeker",No,No,No,No,Junk rule,"Not in the L4 list, so not sent. Student and Job seeker help mark junk (kept with a reason). Not in Past outcomes, so not in the score."
+Email type,Leads / Past outcomes,Free mail or company domain,Derived from email,No,Yes,No,Yes,"The address stays in code. The type label is not in the L4 list, so it is not sent to an AI, but our own points table may use it. Evidence: free mail wins more (16% against 11%), yet the current sheet gives free mail -10. Proxy risk: low (not a protected trait); note it in the model card."
+Mobile (masked),Leads / Existing customers,Mobile number with middle digits hidden,Yes,No,No,No,"Duplicates, customer match, phone check","Vault only. 4 fake numbers (99XXXX9999, 98XXXX1111, 12XXXX3456, 90XXXX0000) cover 60 leads and must not be merged."
+Phone check,Leads,Valid or invalid format,No,No,No,No,Cleaning,"60 invalid. Becomes status 'unreachable', never a silent drop."
+GSTIN given,Leads / Past outcomes,Yes or No (the number itself is not in the data),No,No,Yes,No,Yes,"Allowed in our own score. L9 asks to merge by GSTIN, but the data has no GSTIN number: gap, raised with the client."
+Consent: email / WhatsApp / call,Leads,"Consent per channel, Yes or No",No,No,No,No,Permission engine,L1. No consent means no contact on that channel. Code only.
+Do Not Disturb,Leads,Yes or No,No,No,No,No,Permission engine,L2. Blocks promotion unless Asked for is Demo requested or Callback requested.
+Asked for,Leads / Past outcomes,What the lead asked for on the form (6 values),No,"Yes, as behaviour (L4)",Yes,No,DND exception,"Allowed. Weak predictor of wins in past data, so it carries few points."
+Pages viewed,Leads,Pages seen on the website,No,"Yes, as behaviour (L4)",No,No,No,"Behaviour, allowed. Not in Past outcomes, so it cannot be trained."
+Visited pricing page,Leads / Past outcomes,Yes or No,No,"Yes, as behaviour (L4)",Yes,No,No,Allowed. Evidence: 19% won against 10%.
+Attended webinar,Leads,Yes or No,No,"Yes, as behaviour (L4)",No,No,No,"Behaviour, allowed. Not in Past outcomes."
+Form message,Leads,Free text typed by the lead,Can contain names or numbers,NEVER the raw text,No,No,Intent label,"Code turns it into a fixed intent label (keywords in English and Hindi map to the same label). Treated as untrusted text, so instructions inside it have no effect (US-03)."
+Hours to first contact,Past outcomes,Delay before sales contacted the lead,No,No,NO,No,No,"Not known when a lead arrives, so it would leak the outcome. Not a score input."
+Outcome,Past outcomes,"Won, Lost, No contact reached",No,No,Target,No,No,Used only to fit the points table. Won rate is 82 of 600 (13.7%).

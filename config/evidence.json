@@ -1,0 +1,285 @@
+{
+ "updated": "1 Dec 2026",
+ "headline": "79 out of 100, self-assessed",
+ "sub": "Safety, privacy and claim control are built in and tested. Reliability improved but is limited by free-tier quotas. Prediction is capped by the data, and business impact is shown on past data only until a pilot runs.",
+ "items": [
+  {
+   "name": "Rules and safety enforcement",
+   "score": 23,
+   "max": 25,
+   "evidence": [
+    "Offline harness 73 of 73: rules 18, privacy 3, attacks 10, claims 30, fairness 3, failure handling 9",
+    "0 violations on 7 live checks over 500 leads",
+    "The earlier known gap (a time-saved claim in new words) is now closed"
+   ],
+   "gap": "The live attack tests were last run before the claim-control change. Free-tier quota was used up by testing, so re-run them from the Safety tab once it resets."
+  },
+  {
+   "name": "Privacy by design",
+   "score": 14,
+   "max": 15,
+   "evidence": [
+    "AI sees 7 fields only; name, phone, email and form text stay in the vault",
+    "Privacy tests 3/3; the Audit tab scans every logged AI payload in your browser"
+   ],
+   "gap": "The scan cannot catch a name hidden in unusual wording."
+  },
+  {
+   "name": "Message and claim control",
+   "score": 14,
+   "max": 15,
+   "evidence": [
+    "Customer text can only be the greeting, approved claims, the price line and the closing; any other word is blocked in code",
+    "30 of 30 claim tests pass; all 504 approved message combinations pass with 0 false blocks",
+    "15 of 15 new, unseen wordings of banned claims were blocked by code alone, before the AI checker"
+   ],
+   "gap": "The tests were written by the builder. The approved claim sentences themselves rely on Lekha's sign-off."
+  },
+  {
+   "name": "Reliability",
+   "score": 11,
+   "max": 15,
+   "evidence": [
+    "Fixed a real fault: six parallel workers all started on the first model and hit its rate limit together. Calls now rotate over the 5 models, and a model rests for the time the provider asks.",
+    "Measured live on the deployed site, first run of 20 demo leads: all 42 AI questions answered, 5 of 47 calls failed (11%). Before the fix about half of calls failed.",
+    "Repeat identical questions reuse the earlier validated answer (marked \"cache\" in the audit log), so a re-run gives the same decision and uses no quota.",
+    "42 unit tests and 73 harness checks pass, including injected faults: model down, rate limit, garbage reply, cost ceiling, and model and code disagreeing."
+   ],
+   "gap": "Under sustained back-to-back load the free tiers run out: in later runs 28 of 42 questions were answered, the rest fell back safely to rules and a person. Decisions were identical across runs in only 7 of 20 leads while quota was short. A paid tier would remove this, and is outside the no-spend rule."
+  },
+  {
+   "name": "Prediction quality",
+   "score": 11,
+   "max": 20,
+   "evidence": [
+    "Scored out-of-fold on 553 reached leads: AUC 0.659 against 0.575 for the old sheet",
+    "Reps working the top 50% of leads reach 70% of wins (old sheet 57%); the 90% ranges only just touch",
+    "Seven other methods and nested cross-validation gave no honest gain: the limit is the data (7 fields, 82 wins), not the method",
+    "Hot leads win 23.8% against 13.7% overall; no city bias"
+   ],
+   "gap": "Still modest. Better prediction needs more fields or more wins, not a fancier model."
+  },
+  {
+   "name": "Proof of business impact",
+   "score": 6,
+   "max": 10,
+   "evidence": [
+    "Baseline measured: median 86 hours to first action; 110 of 500 leads never acted on",
+    "Past data: win rate 27.7% within 2 hours, 5.4% after 24 hours",
+    "Fast contact (12 hours or less) has an odds ratio of 2.6 (90% range 1.7 to 4.1) after allowing for lead quality",
+    "If half of that gap is real, about 15 more wins per 600 leads; a pilot plan is ready below"
+   ],
+   "gap": "This is history, not proof. No real customer has been contacted by this system."
+  }
+ ],
+ "backtest": {
+  "capture": {
+   "top_10pct": {
+    "new_score": 0.171,
+    "old_sheet": 0.183,
+    "random": 0.1
+   },
+   "top_20pct": {
+    "new_score": 0.329,
+    "old_sheet": 0.317,
+    "random": 0.2
+   },
+   "top_30pct": {
+    "new_score": 0.488,
+    "old_sheet": 0.439,
+    "random": 0.3
+   },
+   "top_50pct": {
+    "new_score": 0.695,
+    "old_sheet": 0.573,
+    "random": 0.5
+   }
+  },
+  "note": "Each lead was scored by a model that never saw it. 'Reps work top 30%' means: take the best-scored 30% of leads; the bar shows how many of all wins they contain. Ranges (90%) are in outputs/backtest.json.",
+  "speed": [
+   {
+    "band": "within 2 hours",
+    "leads": 47,
+    "wins": 13,
+    "win_rate": 0.277
+   },
+   {
+    "band": "2 to 12 hours",
+    "leads": 237,
+    "wins": 45,
+    "win_rate": 0.19
+   },
+   {
+    "band": "12 to 24 hours",
+    "leads": 83,
+    "wins": 14,
+    "win_rate": 0.169
+   },
+   {
+    "band": "over 24 hours",
+    "leads": 186,
+    "wins": 10,
+    "win_rate": 0.054
+   }
+  ],
+  "speed_note": "An association in past data. Fast contact can partly reflect better leads, which is why a pilot is needed."
+ },
+ "compare": [
+  [
+   "",
+   "Before",
+   "With agent"
+  ],
+  [
+   "Median time to first action",
+   "86.3 h",
+   "30 min clock"
+  ],
+  [
+   "First contacts without consent",
+   "105 / 390",
+   "0"
+  ],
+  [
+   "Do-Not-Disturb leads contacted",
+   "44 / 63",
+   "0"
+  ],
+  [
+   "Leads never acted on",
+   "110 / 500",
+   "0"
+  ],
+  [
+   "Invalid phones worked",
+   "60",
+   "0"
+  ],
+  [
+   "Duplicate rows worked",
+   "70",
+   "0"
+  ],
+  [
+   "AI cost for 500 leads",
+   "",
+   "₹14.51"
+  ]
+ ],
+ "weak": [
+  "The score helps, it does not predict well: AUC 0.66, capped by the data (7 fields, 82 wins).",
+  "Impact is shown on past data only; no real customer has been contacted.",
+  "Capacity: about 155 leads a day reach reps after the rules, against room for 149 (199 if the two assumed cover reps are real). The team is at its limit on an average day and short at peaks, which speed alone cannot fix.",
+  "The live attack tests were run before the last claim-control change and need one re-run.",
+  "Free-tier AI quotas run out under sustained load. The fallback is safe (a person is asked, no message goes out), but fewer leads get a full AI brief. Do not run heavy tests just before the demo.",
+  "Builder and evaluator are the same person.",
+  "Outbox is simulated: no CRM, WhatsApp or email link.",
+  "No database, so no history and no learning from outcomes."
+ ],
+ "pilot": [
+  [
+   "1. Shadow mode, 2 weeks",
+   "Run the agent on every new lead but send nothing. Reps keep working as today. Record what the agent would have done."
+  ],
+  [
+   "2. Split test, 4 weeks",
+   "Half the new leads (random) get the 30-minute clock and the approved message; half stay as today. Same reps, same period."
+  ],
+  [
+   "3. Read the result",
+   "Compare time to first contact, demos booked and wins between halves. A clear gap, repeated, is the proof."
+  ]
+ ],
+ "tech": [
+  [
+   "Python 3",
+   "logic"
+  ],
+  [
+   "FastAPI",
+   "API"
+  ],
+  [
+   "Pydantic v2",
+   "data contracts"
+  ],
+  [
+   "Vercel serverless",
+   "hosting"
+  ],
+  [
+   "HTML · CSS · JS",
+   "this interface"
+  ],
+  [
+   "Groq",
+   "free LLM"
+  ],
+  [
+   "Google Gemini",
+   "free LLM"
+  ],
+  [
+   "gpt-oss-120b / 20b",
+   "model"
+  ],
+  [
+   "Qwen 27B",
+   "model"
+  ],
+  [
+   "Gemini Flash",
+   "model"
+  ],
+  [
+   "Logistic regression",
+   "points table"
+  ],
+  [
+   "scikit-learn",
+   "offline fit and backtest"
+  ],
+  [
+   "openpyxl",
+   "Excel in/out"
+  ],
+  [
+   "pytest",
+   "42 tests"
+  ],
+  [
+   "matplotlib",
+   "swimlanes"
+  ],
+  [
+   "pptxgenjs",
+   "deck"
+  ]
+ ],
+ "next": [
+  [
+   "1 · Run the pilot",
+   "Shadow mode then a split test. The only way to turn history into proof."
+  ],
+  [
+   "2 · Real sending behind the same checks",
+   "Connect WhatsApp Business and email after sign-off."
+  ],
+  [
+   "3 · Learn from outcomes",
+   "Store won and lost, retrain the points table monthly. Needs a small database."
+  ],
+  [
+   "4 · Add data that predicts",
+   "Ask Lekha for reply history, product usage and company size in numbers. This is what lifts prediction."
+  ],
+  [
+   "5 · Enforce the 30-minute clock",
+   "Nudge the rep at 20 minutes, escalate to the manager at 30."
+  ],
+  [
+   "6 · Independent evaluation",
+   "Another person labels 50 leads and attacks the claim checks."
+  ]
+ ]
+}

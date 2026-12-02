@@ -1,0 +1,8 @@
+analysis
+tests
+maps
+outputs
+planning
+__pycache__
+.pytest_cache
+*.md

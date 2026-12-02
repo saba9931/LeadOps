@@ -1,0 +1,57 @@
+    <section class="view" id="v-desk">
+      <style>
+        #v-desk .ag{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px}
+        #v-desk .agc{padding:14px;border-radius:16px;background:var(--glass2);border:1px solid var(--ln)}
+        #v-desk .agc h3{display:flex;align-items:center;gap:8px;margin-bottom:4px}
+        #v-desk .agc p{margin:4px 0 0;color:var(--tx2);font-size:12.5px}
+        #v-desk .agc .big{font-size:26px;font-weight:700;letter-spacing:-.03em;font-variant-numeric:tabular-nums}
+        #v-desk .tag{font-size:11px;padding:2px 8px;border-radius:99px;border:1px solid var(--ln);color:var(--tx2)}
+        #v-desk .tag.ai{color:var(--t-blu)}#v-desk .tag.code{color:var(--t-grn)}
+        #v-desk .q{display:grid;grid-template-columns:90px 1fr auto;gap:12px;align-items:center;padding:11px 4px;border-top:1px solid var(--ln)}
+        #v-desk .q:first-child{border-top:0}
+        #v-desk .q small{color:var(--tx2);display:block}
+        #v-desk .q .act{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+        #v-desk .q.done{opacity:.55}
+        #v-desk select.f{width:auto;padding:6px 10px;background:var(--well);color:var(--tx);border-radius:10px}
+        #v-desk .tag{white-space:nowrap;flex:none}
+        #v-desk .bars{display:grid;gap:7px}
+        #v-desk .br{display:grid;grid-template-columns:54px 1fr 40px;gap:10px;align-items:center;font-size:12.5px}
+        #v-desk .br i{display:block;height:12px;border-radius:6px;background:linear-gradient(90deg,var(--ind),var(--blue))}
+        #v-desk .br u{display:block;height:12px;border-radius:6px;background:var(--well);overflow:hidden;text-decoration:none}
+        #v-desk input[type=range]{width:min(420px,100%)}
+        #cbtn{position:fixed;right:22px;bottom:22px;z-index:30}
+        #cdock{position:fixed;right:22px;bottom:78px;width:min(440px,calc(100vw - 32px));height:min(620px,calc(100vh - 110px));z-index:31;display:none;flex-direction:column;border-radius:20px;overflow:hidden}
+        #cdock.on{display:flex}
+        #cdock .ch{display:flex;align-items:center;gap:10px;padding:12px 14px;border-bottom:1px solid var(--ln)}
+        #cdock .ch b{flex:1}
+        #cmsgs{flex:1;overflow:auto;padding:12px 14px;display:flex;flex-direction:column;gap:10px}
+        #cmsgs .m{max-width:92%;padding:9px 12px;border-radius:14px;font-size:13.5px;line-height:1.5;white-space:pre-wrap}
+        #cmsgs .u{align-self:flex-end;background:linear-gradient(180deg,#4a9bff,#0b63e5);color:#fff}
+        #cmsgs .a{align-self:flex-start;background:var(--glass2);border:1px solid var(--ln)}
+        #cmsgs .meta{font-size:11px;color:var(--tx3);margin-top:6px}
+        #cmsgs details{margin-top:6px;font-size:11.5px;color:var(--tx2)}
+        #cmsgs details pre{margin:6px 0 0;max-height:150px;overflow:auto;font:11px/1.5 var(--mono);background:var(--well);padding:8px;border-radius:8px;white-space:pre-wrap}
+        #csug{display:flex;gap:6px;flex-wrap:wrap;padding:0 14px 8px}
+        #csug button{border:1px solid var(--ln);background:var(--glass2);color:var(--tx2);border-radius:99px;padding:4px 10px;font-size:12px;cursor:pointer}
+        #csug button:hover{color:var(--tx);border-color:var(--ln2)}
+        #cform{display:flex;gap:8px;padding:10px 14px 14px;border-top:1px solid var(--ln)}
+        #cform input{flex:1}
+        #cpriv{font-size:11px;color:var(--tx3);padding:0 14px 8px}
+      </style>
+      <h1>Desk</h1>
+      <p class="lead">The working view for the sales team: what each agent did in this run, the leads that need a person, and a what-if for the Hot cut-off. The chat button at the bottom right answers questions about this run and about how the system works.</p>
+      <div class="pn glass"><div class="hd"><h2>Agents in this run</h2></div><div class="ag" id="dk-ag"></div></div>
+      <div class="pn glass"><div class="hd"><h2>Needs a person</h2><p id="dk-qn"></p><div class="sp"></div><button class="key ghost sm" id="dk-dl">Download actions CSV</button></div><div id="dk-q"></div></div>
+      <div class="pn glass"><div class="hd"><h2>Workload by rep</h2><p>Leads routed to each rep in this run, split by band.</p></div><div class="bars" id="dk-rep"></div></div>
+      <div class="pn glass"><div class="hd"><h2>What if the Hot cut-off moves?</h2><p>Re-bands the run on screen only. The live cut-off stays at 66 until the score is refitted and a person approves.</p></div>
+        <div style="display:flex;align-items:center;gap:14px;flex-wrap:wrap"><label for="dk-th" class="note" style="margin:0">Hot at</label><input type="range" id="dk-th" min="45" max="85" value="66"><b id="dk-thv">66 points</b></div>
+        <div id="dk-wi" style="margin-top:12px"></div></div>
+    </section>
+    <button class="key cy" id="cbtn" aria-expanded="false">Ask the desk</button>
+    <div class="glass" id="cdock" role="dialog" aria-label="Insight chat">
+      <div class="ch"><b>Insight chat</b><span class="tag ai" id="cmode">A04</span><button class="ico" id="cx" aria-label="Close chat"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+      <div id="cmsgs" aria-live="polite"></div>
+      <div id="csug"></div>
+      <div id="cpriv">Names, phone numbers and emails never reach this chat (rule L4).</div>
+      <form id="cform"><input class="f" id="cin" maxlength="400" placeholder="Ask about the leads or how it works" aria-label="Your question" autocomplete="off"><button class="key cy" id="csend" type="submit">Send</button></form>
+    </div>

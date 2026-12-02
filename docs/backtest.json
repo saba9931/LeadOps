@@ -1,0 +1,104 @@
+{
+ "leads_reached": 553,
+ "wins": 82,
+ "base_win_rate": 0.148,
+ "auc_new_out_of_fold": 0.659,
+ "auc_old_sheet": 0.575,
+ "capture": {
+  "top_10pct": {
+   "random": 0.1,
+   "new_score": 0.171,
+   "old_sheet": 0.183,
+   "new_score_90pct_range": [
+    0.124,
+    0.239
+   ],
+   "old_sheet_90pct_range": [
+    0.119,
+    0.241
+   ]
+  },
+  "top_20pct": {
+   "random": 0.2,
+   "new_score": 0.329,
+   "old_sheet": 0.317,
+   "new_score_90pct_range": [
+    0.247,
+    0.397
+   ],
+   "old_sheet_90pct_range": [
+    0.24,
+    0.395
+   ]
+  },
+  "top_30pct": {
+   "random": 0.3,
+   "new_score": 0.488,
+   "old_sheet": 0.439,
+   "new_score_90pct_range": [
+    0.395,
+    0.563
+   ],
+   "old_sheet_90pct_range": [
+    0.33,
+    0.494
+   ]
+  },
+  "top_50pct": {
+   "random": 0.5,
+   "new_score": 0.695,
+   "old_sheet": 0.573,
+   "new_score_90pct_range": [
+    0.641,
+    0.781
+   ],
+   "old_sheet_90pct_range": [
+    0.471,
+    0.641
+   ]
+  }
+ },
+ "speed_vs_win": [
+  {
+   "band": "within 2 hours",
+   "leads": 47,
+   "wins": 13,
+   "win_rate": 0.277
+  },
+  {
+   "band": "2 to 12 hours",
+   "leads": 237,
+   "wins": 45,
+   "win_rate": 0.19
+  },
+  {
+   "band": "12 to 24 hours",
+   "leads": 83,
+   "wins": 14,
+   "win_rate": 0.169
+  },
+  {
+   "band": "over 24 hours",
+   "leads": 186,
+   "wins": 10,
+   "win_rate": 0.054
+  }
+ ],
+ "speed_alone_auc": 0.659,
+ "fast_contact_odds_ratio": {
+  "meaning": "odds of winning if first contact is within 12 hours, versus later, after allowing for lead quality",
+  "estimate": 2.62,
+  "range_90pct": [
+   1.73,
+   4.11
+  ]
+ },
+ "if_slow_leads_were_reached_fast": {
+  "leads_reached_after_12h": 269,
+  "win_rate_fast": 0.204,
+  "win_rate_slow": 0.089,
+  "extra_wins_if_all_matched_fast_rate": 30.9,
+  "extra_wins_if_half_the_gap_is_real": 15.5,
+  "caveat": "This is an association in past data. Fast contact may partly reflect better leads. Only a pilot can confirm it."
+ }
+}
